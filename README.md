@@ -19,7 +19,7 @@ Tienda virtual de tecnología para Perú y Latinoamérica, hecha con **Nuxt 4 + 
 - Checkout peruano: boleta (DNI) o factura (RUC validado), envío por departamento (S/ 15 Lima y Callao, S/ 25 provincias, gratis desde S/ 500)
 - Pedidos creados en el servidor con precios de la base de datos y bloqueo de stock (función SQL `create_order`)
 - Contacto, Nosotros, Preguntas frecuentes y **Libro de Reclamaciones virtual** (obligatorio en Perú) con número correlativo
-- **Correos transaccionales** con Resend: confirmación de pedido, pago confirmado, pedido en camino, copia de la hoja de reclamación y acuse de los mensajes de contacto (máximo 3 por dirección y hora, para evitar spam)
+- **Correos transaccionales** con Resend: confirmación de pedido, pago confirmado, pedido en camino, pago devuelto, copia de la hoja de reclamación y acuse de los mensajes de contacto (máximo 3 por dirección y hora, para evitar spam)
 - **Avísame cuando llegue:** en un producto agotado el visitante deja su correo; una tarea programada de Cloudflare (cada 15 minutos) le escribe una sola vez cuando vuelve el stock
 - Newsletter, botón de WhatsApp y modo claro / oscuro
 
@@ -76,7 +76,7 @@ tests/
 
 **Correos:** la tienda envía los correos de pedidos, reclamos y contacto con la API de Resend, después de responder al cliente (`event.waitUntil`), así que un fallo del proveedor nunca bloquea una compra. Los correos de cuenta (recuperar contraseña) los envía Supabase Auth por SMTP con la misma cuenta de Resend; la plantilla en español está en `supabase/templates/recovery.html`.
 
-**Pagos:** el pedido se crea como pendiente y se paga en `/pedido/pagar` con Mercado Pago (API de Orders). El navegador convierte la tarjeta o el código de Yape en un token de un solo uso, así que los datos de la tarjeta nunca pasan por la tienda; `POST /api/pagos` cobra con el monto guardado en la base de datos y, si se aprueba, el pedido pasa a pagado y se descuenta el stock. Si el stock se agotó justo en ese momento, el cobro se devuelve solo. `POST /api/webhooks/mercadopago` recibe lo que cambia después (pagos en revisión, devoluciones) y verifica la firma de cada aviso.
+**Pagos:** el pedido se crea como pendiente y se paga en `/pedido/pagar` con Mercado Pago (API de Orders). El navegador convierte la tarjeta o el código de Yape en un token de un solo uso, así que los datos de la tarjeta nunca pasan por la tienda; `POST /api/pagos` cobra con el monto guardado en la base de datos y, si se aprueba, el pedido pasa a pagado y se descuenta el stock. Si el stock se agotó justo en ese momento, el cobro se devuelve solo. `POST /api/webhooks/mercadopago` recibe lo que cambia después (pagos en revisión, devoluciones hechas desde Mercado Pago) y verifica la firma de cada aviso. Desde el panel, "Devolver el pago" pide la devolución total a Mercado Pago, y el pedido solo pasa a reembolsado cuando se confirma.
 
 **Imágenes:** se guardan en el bucket público `media` de Supabase Storage; la base de datos solo guarda la ruta relativa.
 
@@ -170,6 +170,7 @@ Después de eso, **cada push a `master` se publica solo** (ver CI abajo). Para d
 - [x] Clientes en el panel: pedidos y total comprado por cada uno
 - [x] Seguimiento de pedido sin cuenta, con número y correo (`/pedido/seguimiento`)
 - [x] Envíos por zona y peso, con tarifas editables desde el panel (`/admin/envios`)
+- [x] Devolución de pagos con Mercado Pago desde el panel
 - [ ] Asistente de compras con IA que responde con el catálogo y las preguntas frecuentes
 - [x] Correos transaccionales (confirmación de pedido, copia del reclamo y contacto)
 - [ ] Edición completa de productos, banners, preguntas frecuentes e imágenes en el panel

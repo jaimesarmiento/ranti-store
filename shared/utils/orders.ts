@@ -28,9 +28,17 @@ const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   refunded: [],
 }
 
-/** Statuses an order can move to from its current one. */
-export function nextOrderStatuses(status: OrderStatus): OrderStatus[] {
-  return TRANSITIONS[status]
+/** The store charged this order and still has the money. */
+export function hasOnlinePayment(order: Pick<Tables<'orders'>, 'payment_provider' | 'payment_state'>): boolean {
+  return order.payment_provider === 'mercadopago' && order.payment_state === 'approved'
+}
+
+/**
+ * Statuses an order can move to from its current one. An order paid online is
+ * refunded, never just cancelled.
+ */
+export function nextOrderStatuses(status: OrderStatus, paidOnline = false): OrderStatus[] {
+  return paidOnline ? TRANSITIONS[status].filter(s => s !== 'cancelled') : TRANSITIONS[status]
 }
 
 /** Button text for moving an order to a status. */

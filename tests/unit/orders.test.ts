@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { formatOrderNumber, nextOrderStatuses, ORDER_STATUSES, percentChange } from '../../shared/utils/orders'
+import { formatOrderNumber, hasOnlinePayment, nextOrderStatuses, ORDER_STATUSES, percentChange } from '../../shared/utils/orders'
 
 describe('nextOrderStatuses', () => {
+  it('refunds an order paid online instead of cancelling it', () => {
+    expect(nextOrderStatuses('paid', true)).toEqual(['shipped', 'refunded'])
+    expect(nextOrderStatuses('pending')).toContain('cancelled')
+  })
+
+  it('knows which orders were charged online', () => {
+    expect(hasOnlinePayment({ payment_provider: 'mercadopago', payment_state: 'approved' })).toBe(true)
+    expect(hasOnlinePayment({ payment_provider: 'mercadopago', payment_state: 'refunded' })).toBe(false)
+    // Sample orders name a provider but were never charged
+    expect(hasOnlinePayment({ payment_provider: 'mercadopago', payment_state: null })).toBe(false)
+  })
+
   it('lets a pending order be paid or cancelled', () => {
     expect(nextOrderStatuses('pending')).toEqual(['paid', 'cancelled'])
   })

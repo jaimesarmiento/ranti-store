@@ -31,12 +31,26 @@ const address = computed(() => (order.value?.shipping_address ?? {}) as {
 })
 
 const igv = computed(() => splitIGV(order.value?.total_cents ?? 0))
-const nextStatuses = computed(() => order.value ? nextOrderStatuses(order.value.status) : [])
+// Orders charged online are refunded through Mercado Pago
+const paidOnline = computed(() => !!order.value && hasOnlinePayment(order.value))
+const nextStatuses = computed(() => order.value ? nextOrderStatuses(order.value.status, paidOnline.value) : [])
+
+function actionLabel(status: OrderStatus) {
+  return status === 'refunded' && paidOnline.value ? 'Devolver el pago' : ORDER_ACTION_LABEL[status]
+}
 
 // Going back is not possible, so cancelling or refunding asks first
 const DESTRUCTIVE: OrderStatus[] = ['cancelled', 'refunded']
 const confirming = ref<OrderStatus | null>(null)
 const saving = ref(false)
+
+const confirmText = computed(() => {
+  const stock = order.value?.status === 'paid' ? ' El stock vuelve al inventario.' : ''
+  if (confirming.value === 'cancelled') return `Este cambio no se puede deshacer.${stock}`
+  return paidOnline.value
+    ? `Mercado Pago devolverá ${formatPEN(order.value?.total_cents ?? 0)} al medio de pago del cliente y le avisaremos por correo. No se puede deshacer.${stock}`
+    : `Este pedido no se cobró en línea: aquí solo cambia el estado y tú devuelves el dinero. No se puede deshacer.${stock}`
+})
 
 function requestChange(status: OrderStatus) {
   if (DESTRUCTIVE.includes(status)) confirming.value = status
@@ -47,8 +61,20 @@ async function changeStatus(status: OrderStatus) {
   if (!order.value) return
   saving.value = true
   try {
+    let title = `Pedido ${ORDER_STATUS[status].label.toLowerCase()}`
     let description: string | undefined
-    if (status === 'shipped') {
+    if (status === 'refunded' && paidOnline.value) {
+      const refund = await $fetch<{ status: 'refunded' | 'processing' }>(`/api/admin/pedidos/${number}/reembolso`, { method: 'POST' })
+      if (refund.status === 'refunded') {
+        title = 'Pago devuelto'
+        description = `Mercado Pago devolvió ${formatPEN(order.value.total_cents)} al cliente.`
+      }
+      else {
+        title = 'Devolución en proceso'
+        description = 'El pedido cambiará de estado cuando Mercado Pago la confirme.'
+      }
+    }
+    else if (status === 'shipped') {
       // Goes through the server, which also emails the customer
       const { emailed } = await $fetch<{ emailed: boolean }>(`/api/admin/pedidos/${number}/envio`, { method: 'POST' })
       description = emailed
@@ -58,7 +84,7 @@ async function changeStatus(status: OrderStatus) {
     else {
       await updateOrderStatus(client, order.value.id, status)
     }
-    toast.add({ title: `Pedido ${ORDER_STATUS[status].label.toLowerCase()}`, description, color: 'success', icon: 'i-lucide-check' })
+    toast.add({ title, description, color: 'success', icon: 'i-lucide-check' })
     confirming.value = null
     await Promise.all([refresh(), refreshNuxtData('admin-open-orders')])
   }
@@ -116,7 +142,7 @@ const PROVIDERS: Record<string, string> = { culqi: 'Culqi', izipay: 'Izipay', me
         <UButton
           v-for="(next, i) in nextStatuses"
           :key="next"
-          :label="ORDER_ACTION_LABEL[next]"
+          :label="actionLabel(next)"
           :icon="ORDER_STATUS[next].icon"
           :color="DESTRUCTIVE.includes(next) ? 'error' : 'primary'"
           :variant="i === 0 && !DESTRUCTIVE.includes(next) ? 'solid' : 'outline'"
@@ -268,7 +294,7 @@ const PROVIDERS: Record<string, string> = { culqi: 'Culqi', izipay: 'Izipay', me
                 {{ order.payment_provider ? PROVIDERS[order.payment_provider] ?? order.payment_provider : 'Sin registrar' }}
                 <span
                   v-if="order.payment_reference"
-                  class="block text-muted"
+                  class="block break-all text-muted"
                 >Ref. {{ order.payment_reference }}</span>
               </dd>
             </div>
@@ -279,8 +305,8 @@ const PROVIDERS: Record<string, string> = { culqi: 'Culqi', izipay: 'Izipay', me
 
     <UModal
       :open="confirming !== null"
-      :title="confirming ? `${ORDER_ACTION_LABEL[confirming]} ${formatOrderNumber(order.number)}` : ''"
-      description="Este cambio no se puede deshacer. Si el pedido ya estaba pagado y no se envió, el stock vuelve al inventario."
+      :title="confirming ? `${actionLabel(confirming)}: pedido ${formatOrderNumber(order.number)}` : ''"
+      :description="confirmText"
       @update:open="value => { if (!value) confirming = null }"
     >
       <template #footer>
@@ -293,7 +319,7 @@ const PROVIDERS: Record<string, string> = { culqi: 'Culqi', izipay: 'Izipay', me
           />
           <UButton
             v-if="confirming"
-            :label="ORDER_ACTION_LABEL[confirming]"
+            :label="actionLabel(confirming)"
             color="error"
             :loading="saving"
             @click="changeStatus(confirming)"
