@@ -166,6 +166,8 @@ Después de eso, **cada push a `master` se publica solo** (ver CI abajo). Para d
 - [x] Despliegue en Cloudflare Workers
 - [x] Reinicio nocturno de la demo (pg_cron)
 - [x] Pagos en modo prueba con Mercado Pago (tarjeta y Yape)
+- [x] Clientes en el panel: pedidos y total comprado por cada uno
+- [x] Seguimiento de pedido sin cuenta, con número y correo (`/pedido/seguimiento`)
 - [ ] Asistente de compras con IA que responde con el catálogo y las preguntas frecuentes
 - [x] Correos transaccionales (confirmación de pedido, copia del reclamo y contacto)
 - [ ] Edición completa de productos, banners, preguntas frecuentes e imágenes en el panel

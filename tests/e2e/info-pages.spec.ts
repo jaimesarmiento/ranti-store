@@ -5,7 +5,7 @@ import { E2E_EMAIL } from './test-data'
 
 // Requires Supabase. Submissions create test records (email E2E_EMAIL), which
 // the global teardown deletes at the end of the run.
-const pages = ['/contacto', '/nosotros', '/preguntas-frecuentes', '/libro-de-reclamaciones']
+const pages = ['/contacto', '/nosotros', '/preguntas-frecuentes', '/libro-de-reclamaciones', '/pedido/seguimiento']
 
 for (const path of pages) {
   test(`has no accessibility violations on ${path}`, async ({ page }) => {
@@ -21,6 +21,13 @@ test('FAQs expand and expose structured data', async ({ page }) => {
   await expect(page.getByText('Enviamos a los 25 departamentos')).toBeVisible()
   const jsonLd = await page.locator('script[type="application/ld+json"]').allTextContents()
   expect(jsonLd.join(' ')).toMatch(/"@type":\s*"Question"/)
+})
+
+test('order tracking validates the form', async ({ page }) => {
+  await gotoHydrated(page, '/pedido/seguimiento?pedido=1024')
+  await expect(page.getByLabel('Número de pedido')).toHaveValue('1024')
+  await page.getByRole('button', { name: 'Ver estado' }).click()
+  await expect(page.getByText('Ingresa un correo válido')).toBeVisible()
 })
 
 test('contact form validates and sends the message', { tag: '@writes' }, async ({ page }) => {
