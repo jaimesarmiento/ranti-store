@@ -209,6 +209,8 @@ export type Database = {
           payment_state: 'processing' | 'in_review' | 'rejected' | 'approved' | 'refunded' | null
           payment_attempts: number
           payment_started_at: string | null
+          /** md5 of the lowercase email: id of the customers view */
+          customer_key: string
           created_at: string
         }
         Insert: never
@@ -233,7 +235,23 @@ export type Database = {
         ]
       }
     }
-    Views: { [_ in never]: never }
+    Views: {
+      customers: {
+        Row: {
+          id: string
+          email: string
+          name: string | null
+          phone: string | null
+          departamento: string | null
+          orders_count: number
+          paid_orders_count: number
+          spent_cents: number
+          first_order_at: string
+          last_order_at: string
+        }
+        Relationships: []
+      }
+    }
     Functions: {
       is_admin: { Args: Record<string, never>, Returns: boolean }
       is_staff: { Args: Record<string, never>, Returns: boolean }

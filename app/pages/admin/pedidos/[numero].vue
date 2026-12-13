@@ -189,7 +189,10 @@ const PROVIDERS: Record<string, string> = { culqi: 'Culqi', izipay: 'Izipay', me
                 Nombre
               </dt>
               <dd class="font-medium">
-                {{ order.customer_name ?? 'Sin nombre' }}
+                <NuxtLink
+                  :to="`/admin/clientes/${order.customer_key}`"
+                  class="text-primary hover:underline"
+                >{{ order.customer_name ?? 'Sin nombre' }}</NuxtLink>
               </dd>
             </div>
             <div>

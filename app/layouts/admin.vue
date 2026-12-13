@@ -39,6 +39,7 @@ const links = computed<NavigationMenuItem[][]>(() => [
       to: '/admin/pedidos',
       badge: openOrders.value ? { label: String(openOrders.value), color: 'warning', variant: 'soft' } : undefined,
     },
+    { label: 'Clientes', icon: 'i-lucide-users', to: '/admin/clientes' },
     {
       label: 'Productos',
       icon: 'i-lucide-package',
@@ -171,12 +172,12 @@ async function logout() {
         </UDashboardNavbar>
         <div
           v-if="isReadOnly"
-          class="border-b border-default bg-warning/10 px-4 py-2 text-sm text-warning sm:px-6"
+          class="border-b border-default bg-warning/10 px-4 py-2 text-sm text-highlighted sm:px-6"
           role="note"
         >
           <UIcon
             name="i-lucide-eye"
-            class="mr-1 size-4 align-[-3px]"
+            class="mr-1 size-4 align-[-3px] text-warning"
             aria-hidden="true"
           />
           Cuenta demo: puedes ver todo el panel, pero los cambios están desactivados.
