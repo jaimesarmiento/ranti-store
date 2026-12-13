@@ -8,9 +8,9 @@ const cart = useCartStore()
   <!-- The cart lives in localStorage: count and total are only rendered in the browser -->
   <NuxtLink
     to="/carrito"
-    class="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-elevated"
+    class="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-elevated"
   >
-    <span class="relative">
+    <span class="relative flex shrink-0">
       <UIcon
         name="i-lucide-shopping-cart"
         class="size-6 text-highlighted"
