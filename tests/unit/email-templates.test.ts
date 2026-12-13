@@ -7,6 +7,7 @@ import {
   orderConfirmationEmail,
   orderShippedEmail,
   paymentConfirmedEmail,
+  paymentRefundedEmail,
   staffComplaintNotification,
   staffContactNotification,
   type StoreInfo,
@@ -38,6 +39,15 @@ describe('paymentConfirmedEmail', () => {
     expect(email.html).not.toContain('<b>Ana')
     expect(email.html).toContain('/pedido/seguimiento?pedido=1061"')
     expect(email.text).toContain('/pedido/seguimiento?pedido=1061')
+  })
+})
+
+describe('paymentRefundedEmail', () => {
+  it('states the amount and escapes the name', () => {
+    const email = paymentRefundedEmail({ number: 1061, customerName: '<b>Ana', totalCents: 27300 }, store)
+    expect(email.subject).toBe('Devolvimos el pago de tu pedido #1061')
+    expect(plain(email.html)).toContain('S/ 273.00')
+    expect(email.html).not.toContain('<b>Ana')
   })
 })
 

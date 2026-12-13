@@ -23,8 +23,9 @@ export default async function globalTeardown() {
 
   const db = createClient<Database>(url, secretKey, { auth: { persistSession: false } })
 
-  // Cancelling a paid order returns its stock
-  const { error: cancelError } = await db.from('orders').update({ status: 'cancelled' }).eq('email', E2E_EMAIL).eq('status', 'paid')
+  // Cancelling a paid order returns its stock. The database only allows it for
+  // an order paid online when the payment is marked as refunded (test money)
+  const { error: cancelError } = await db.from('orders').update({ status: 'cancelled', payment_state: 'refunded' }).eq('email', E2E_EMAIL).eq('status', 'paid')
   if (cancelError) console.error(`[e2e cleanup] Could not return the stock: ${cancelError.message}`)
 
   // order_items are removed by the ON DELETE CASCADE on orders

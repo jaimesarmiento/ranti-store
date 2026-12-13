@@ -20,12 +20,21 @@ export async function settlePayment(
   const reference = { payment_provider: 'mercadopago', payment_reference: payment.id }
 
   if (state === 'refunded') {
-    const { error } = await db.from('orders')
+    const { data: refunded, error } = await db.from('orders')
       .update({ status: 'refunded', payment_state: 'refunded' })
       .eq('id', orderId)
       .eq('payment_reference', payment.id)
       .in('status', ['paid', 'shipped', 'delivered'])
+      .select('number, email, customer_name, total_cents')
     if (error) throw error
+    const order = refunded[0]
+    if (order) {
+      inBackground(event, () => sendEmail(event, order.email, paymentRefundedEmail({
+        number: order.number,
+        customerName: order.customer_name,
+        totalCents: order.total_cents,
+      }, storeInfo(event))))
+    }
     return state
   }
 

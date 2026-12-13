@@ -180,6 +180,28 @@ ${button(trackingUrl(store, p.number), 'Ver mi pedido')}`)
   return { subject: `Pago confirmado: pedido #${p.number}`, html, text }
 }
 
+export function paymentRefundedEmail(p: PaymentEmailData, store: StoreInfo): EmailContent {
+  const name = p.customerName?.split(' ')[0] ?? ''
+  const title = `${name ? `${name}, devolvimos` : 'Devolvimos'} tu pago`
+  const note = 'Vuelve al mismo medio de pago que usaste. Según tu banco, puede tardar unos días en aparecer.'
+
+  const html = layout(store, `Devolvimos ${formatPEN(p.totalCents)} de tu pedido #${p.number}`, `
+${heading(title)}
+<p style="margin:0;">Devolvimos <strong>${formatPEN(p.totalCents)}</strong> por el pedido <strong>#${p.number}</strong>. ${note}</p>
+${button(trackingUrl(store, p.number), 'Ver mi pedido')}`)
+
+  const text = [
+    title,
+    `Devolvimos ${formatPEN(p.totalCents)} por el pedido #${p.number}. ${note}`,
+    '',
+    `Ver mi pedido: ${trackingUrl(store, p.number)}`,
+    '',
+    DEMO_NOTE,
+  ].join('\n')
+
+  return { subject: `Devolvimos el pago de tu pedido #${p.number}`, html, text }
+}
+
 export interface ShippedEmailData {
   number: number
   customerName: string | null
