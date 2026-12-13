@@ -91,6 +91,14 @@ const trackingUrl = (store: StoreInfo, number: number) => `${store.siteUrl}/pedi
 // Order confirmation
 // ---------------------------------------------------------------------------
 
+export interface ShippingAddress { direccion?: string, distrito?: string, provincia?: string, departamento?: string }
+
+function addressLine(address: ShippingAddress): string {
+  return [address.direccion, [address.distrito, address.provincia, address.departamento].filter(Boolean).join(', ')]
+    .filter(Boolean)
+    .join(' — ')
+}
+
 export interface OrderEmailData {
   number: number
   customerName: string | null
@@ -101,14 +109,12 @@ export interface OrderEmailData {
   subtotalCents: number
   shippingCents: number
   totalCents: number
-  address: { direccion?: string, distrito?: string, provincia?: string, departamento?: string }
+  address: ShippingAddress
 }
 
 export function orderConfirmationEmail(order: OrderEmailData, store: StoreInfo): EmailContent {
   const name = order.customerName?.split(' ')[0] ?? ''
-  const address = [order.address.direccion, [order.address.distrito, order.address.provincia, order.address.departamento].filter(Boolean).join(', ')]
-    .filter(Boolean)
-    .join(' — ')
+  const address = addressLine(order.address)
   const shipping = order.shippingCents ? formatPEN(order.shippingCents) : 'Gratis'
   const receipt = `${order.documentType === 'factura' ? 'Factura' : 'Boleta'}${order.documentNumber ? ` · ${order.documentType === 'factura' ? 'RUC' : 'DNI'} ${order.documentNumber}` : ''}`
 
@@ -159,12 +165,12 @@ export function paymentConfirmedEmail(p: PaymentEmailData, store: StoreInfo): Em
 
   const html = layout(store, `Recibimos tu pago de ${formatPEN(p.totalCents)}`, `
 ${heading(title)}
-<p style="margin:0;">Recibimos tu pago de <strong>${formatPEN(p.totalCents)}</strong> por el pedido <strong>#${p.number}</strong>. Ya lo estamos preparando; puedes ver su avance cuando quieras.</p>
+<p style="margin:0;">Recibimos tu pago de <strong>${formatPEN(p.totalCents)}</strong> por el pedido <strong>#${p.number}</strong>. Ya lo estamos preparando; te avisaremos cuando salga a reparto.</p>
 ${button(trackingUrl(store, p.number), 'Ver mi pedido')}`)
 
   const text = [
     title,
-    `Recibimos tu pago de ${formatPEN(p.totalCents)} por el pedido #${p.number}. Ya lo estamos preparando.`,
+    `Recibimos tu pago de ${formatPEN(p.totalCents)} por el pedido #${p.number}. Ya lo estamos preparando; te avisaremos cuando salga a reparto.`,
     '',
     `Ver su avance: ${trackingUrl(store, p.number)}`,
     '',
@@ -172,6 +178,37 @@ ${button(trackingUrl(store, p.number), 'Ver mi pedido')}`)
   ].join('\n')
 
   return { subject: `Pago confirmado: pedido #${p.number}`, html, text }
+}
+
+export interface ShippedEmailData {
+  number: number
+  customerName: string | null
+  address: ShippingAddress
+}
+
+export function orderShippedEmail(o: ShippedEmailData, store: StoreInfo): EmailContent {
+  const name = o.customerName?.split(' ')[0] ?? ''
+  const title = `${name ? `${name}, tu` : 'Tu'} pedido está en camino`
+  const address = addressLine(o.address)
+
+  const html = layout(store, `Tu pedido #${o.number} salió a reparto`, `
+${heading(title)}
+<p style="margin:0;">Tu pedido <strong>#${o.number}</strong> ya salió a reparto. Lo entregaremos en la dirección que indicaste al comprar.</p>
+${detailRows([['Dirección de entrega', address]])}
+${button(trackingUrl(store, o.number), 'Ver mi pedido')}`)
+
+  const text = [
+    title,
+    `Tu pedido #${o.number} ya salió a reparto. Lo entregaremos en la dirección que indicaste al comprar.`,
+    '',
+    textRows([['Dirección de entrega', address]]),
+    '',
+    `Ver mi pedido: ${trackingUrl(store, o.number)}`,
+    '',
+    DEMO_NOTE,
+  ].join('\n')
+
+  return { subject: `Tu pedido #${o.number} está en camino`, html, text }
 }
 
 // ---------------------------------------------------------------------------

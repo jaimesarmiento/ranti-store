@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FetchError } from 'ofetch'
 import { getOrderByNumber, updateOrderStatus } from '~/services/orders'
 
 definePageMeta({ layout: 'admin', middleware: 'staff', title: 'Detalle del pedido' })
@@ -46,13 +47,23 @@ async function changeStatus(status: OrderStatus) {
   if (!order.value) return
   saving.value = true
   try {
-    await updateOrderStatus(client, order.value.id, status)
-    toast.add({ title: `Pedido ${ORDER_STATUS[status].label.toLowerCase()}`, color: 'success', icon: 'i-lucide-check' })
+    let description: string | undefined
+    if (status === 'shipped') {
+      // Goes through the server, which also emails the customer
+      const { emailed } = await $fetch<{ emailed: boolean }>(`/api/admin/pedidos/${number}/envio`, { method: 'POST' })
+      description = emailed
+        ? `Avisamos por correo a ${order.value.email}.`
+        : 'No se pudo enviar el correo al cliente. Si es un cliente real, avísale tú.'
+    }
+    else {
+      await updateOrderStatus(client, order.value.id, status)
+    }
+    toast.add({ title: `Pedido ${ORDER_STATUS[status].label.toLowerCase()}`, description, color: 'success', icon: 'i-lucide-check' })
     confirming.value = null
     await Promise.all([refresh(), refreshNuxtData('admin-open-orders')])
   }
   catch (e) {
-    toast.add({ title: 'No se pudo cambiar el estado', description: (e as Error).message, color: 'error' })
+    toast.add({ title: 'No se pudo cambiar el estado', description: (e instanceof FetchError && e.data?.message) || (e as Error).message, color: 'error' })
   }
   finally {
     saving.value = false
