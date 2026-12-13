@@ -28,6 +28,9 @@ export const checkoutSchema = z
     direccion: z.string().trim().min(5, 'Ingresa la dirección').max(200),
     referencia: z.string().trim().max(200).optional(),
     items: z.array(checkoutItemSchema).min(1, 'El carrito está vacío').max(50),
+    // Shipping shown to the customer: if it is no longer right, the order is
+    // rejected instead of charging something else
+    expectedShippingCents: z.number().int().min(0).optional(),
   })
   .superRefine((data, ctx) => {
     if (data.documentType === 'boleta' && !isValidDNI(data.documentNumber)) {

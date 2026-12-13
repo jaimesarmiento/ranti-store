@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const user = useSupabaseUser()
+const freeFrom = useFreeShippingFrom()
 
 const perks = [
   { icon: 'i-lucide-truck', text: 'Envíos a todo el Perú' },
@@ -26,7 +27,7 @@ const perks = [
         </li>
       </ul>
       <p class="md:hidden">
-        Envío gratis desde S/ 500
+        {{ freeFrom ? `Envío gratis desde ${freeFrom}` : 'Envíos a todo el Perú' }}
       </p>
       <div class="flex items-center gap-4">
         <span class="hidden sm:inline">S/ PEN · Español</span>

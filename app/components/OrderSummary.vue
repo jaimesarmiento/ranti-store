@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import { FREE_SHIPPING_FROM_CENTS } from '~~/shared/utils/shipping'
-
 const props = defineProps<{
   subtotalCents: number
   /** null = cannot be calculated yet (department missing) */
   shippingCents: number | null
+  /** Subtotal with free shipping (null = there is none) */
+  freeFromCents?: number | null
+  /** Below the shipping cost: delivery time and weight */
+  shippingNote?: string
   /** The order already exists: adding more products is no longer possible */
   placed?: boolean
 }>()
 
 const total = computed(() => props.subtotalCents + (props.shippingCents ?? 0))
 const igv = computed(() => splitIGV(total.value).igvCents)
-const missingForFree = computed(() => FREE_SHIPPING_FROM_CENTS - props.subtotalCents)
+const missingForFree = computed(() => (props.freeFromCents ?? 0) - props.subtotalCents)
 </script>
 
 <template>
@@ -43,6 +45,15 @@ const missingForFree = computed(() => FREE_SHIPPING_FROM_CENTS - props.subtotalC
             {{ formatPEN(shippingCents) }}
           </template>
         </dd>
+      </div>
+      <div
+        v-if="shippingNote"
+        class="text-xs text-muted"
+      >
+        <dt class="sr-only">
+          Entrega
+        </dt>
+        <dd>{{ shippingNote }}</dd>
       </div>
       <div class="flex justify-between text-base font-bold border-t border-default pt-2">
         <dt>Total</dt>

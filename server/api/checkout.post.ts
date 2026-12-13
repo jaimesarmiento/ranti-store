@@ -21,7 +21,7 @@ export default defineEventHandler(async (event): Promise<CheckoutResult> => {
   // Current prices from the database to calculate shipping
   const { data: products, error: productsError } = await db
     .from('products')
-    .select('id, price_cents')
+    .select('id, price_cents, weight_grams')
     .in('id', input.items.map(i => i.productId))
     .eq('is_published', true)
 
@@ -30,9 +30,24 @@ export default defineEventHandler(async (event): Promise<CheckoutResult> => {
     throw createError({ statusCode: 409, message: 'Algún producto ya no está disponible' })
   }
 
-  const priceById = new Map(products.map(p => [p.id, p.price_cents]))
-  const subtotalCents = input.items.reduce((sum, i) => sum + priceById.get(i.productId)! * i.quantity, 0)
-  const shippingCents = shippingCost(subtotalCents, input.departamento) ?? 0
+  const productById = new Map(products.map(p => [p.id, p]))
+  const sumOf = (column: 'price_cents' | 'weight_grams') =>
+    input.items.reduce((sum, i) => sum + productById.get(i.productId)![column] * i.quantity, 0)
+  const subtotalCents = sumOf('price_cents')
+
+  const rates = await getShippingRates(db).catch((error) => {
+    console.error('[checkout] tarifas de envío', error)
+    return null
+  })
+  const shippingCents = rates && shippingCost(rates, {
+    subtotalCents,
+    weightGrams: sumOf('weight_grams'),
+    departamento: input.departamento,
+  })
+  if (shippingCents === null) throw createError({ statusCode: 503, message: 'No pudimos calcular el envío. Inténtalo de nuevo en unos minutos.' })
+  if (input.expectedShippingCents !== undefined && input.expectedShippingCents !== shippingCents) {
+    throw createError({ statusCode: 409, message: 'El costo de envío cambió. Revisa el nuevo total antes de continuar.', data: { code: 'shipping_changed' } })
+  }
 
   // With a session, the order is linked to the account (otherwise it is a guest checkout)
   const user = await serverSupabaseUser(event).catch(() => null)

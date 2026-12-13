@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '@nuxt/ui'
 import { FetchError } from 'ofetch'
+import { getCartProducts } from '~/services/shipping'
 import { useCartStore } from '~/stores/cart'
 import { checkoutSchema, type CheckoutData, type CheckoutResult } from '~~/shared/schemas/checkout'
 import { DEPARTAMENTOS } from '~~/shared/utils/shipping'
@@ -27,7 +28,41 @@ const state = reactive({
 })
 
 const isFactura = computed(() => state.documentType === 'factura')
-const shipping = computed(() => shippingCost(cart.subtotalCents, state.departamento))
+
+// Rates, prices and weights are read again on every visit: the cart may be
+// days old and the rates may come from a cached page
+const client = useSupabaseClient()
+const { data: rates, refresh: refreshRates } = await useShippingRates()
+const weightById = ref(new Map<number, number>())
+
+async function refreshAmounts() {
+  const [products] = await Promise.all([
+    getCartProducts(client, cart.items.map(i => i.productId)).catch(() => []),
+    refreshRates(),
+  ])
+  cart.syncPrices(products)
+  weightById.value = new Map(products.map(p => [p.id, p.weight_grams]))
+}
+onMounted(() => {
+  if (!cart.isEmpty) refreshAmounts()
+})
+
+/** null while some weight is unknown */
+const weightGrams = computed(() => cart.items.reduce<number | null>((sum, i) => {
+  const weight = weightById.value.get(i.productId)
+  return sum === null || weight === undefined ? null : sum + weight * i.quantity
+}, 0))
+const shipping = computed(() => rates.value && shippingCost(rates.value, {
+  subtotalCents: cart.subtotalCents,
+  weightGrams: weightGrams.value,
+  departamento: state.departamento,
+}))
+const shippingNote = computed(() => {
+  const zone = rates.value && shippingZoneOf(rates.value, state.departamento)
+  if (!zone) return undefined
+  const weight = weightGrams.value ? ` · Peso: ${formatWeight(weightGrams.value)}` : ''
+  return `Llega a ${state.departamento} en ${formatDeliveryDays(zone)}${weight}`
+})
 const submitting = ref(false)
 
 const documentOptions = [
@@ -41,6 +76,7 @@ const formData = computed(() => ({
   businessName: isFactura.value ? state.businessName : undefined,
   referencia: state.referencia || undefined,
   items: cart.items.map(i => ({ productId: i.productId, quantity: i.quantity })),
+  expectedShippingCents: shipping.value ?? undefined,
 }))
 
 async function onSubmit(_event: FormSubmitEvent<CheckoutData>) {
@@ -55,6 +91,7 @@ async function onSubmit(_event: FormSubmitEvent<CheckoutData>) {
   }
   catch (error) {
     const message = error instanceof FetchError ? error.data?.message : undefined
+    if (error instanceof FetchError && error.data?.data?.code === 'shipping_changed') await refreshAmounts()
     toast.add({
       title: 'No pudimos registrar tu pedido',
       description: message ?? 'Revisa tu conexión e inténtalo de nuevo.',
@@ -250,6 +287,8 @@ async function onSubmit(_event: FormSubmitEvent<CheckoutData>) {
           <OrderSummary
             :subtotal-cents="cart.subtotalCents"
             :shipping-cents="shipping"
+            :shipping-note="shippingNote"
+            :free-from-cents="rates?.freeFromCents"
           >
             <ul
               class="text-sm space-y-1 border-t border-default pt-3"

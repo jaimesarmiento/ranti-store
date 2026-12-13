@@ -42,6 +42,7 @@ export type Database = {
           specs: Json
           images: string[]
           is_published: boolean
+          weight_grams: number
           created_at: string
           updated_at: string
         }
@@ -57,6 +58,7 @@ export type Database = {
           specs?: Json
           images?: string[]
           is_published?: boolean
+          weight_grams?: number
         }
         Update: Partial<Database['public']['Tables']['products']['Insert']>
         Relationships: [
@@ -162,6 +164,26 @@ export type Database = {
         Row: { id: number, category: string, question: string, answer: string, sort_order: number, is_published: boolean }
         Insert: { category: string, question: string, answer: string, sort_order?: number, is_published?: boolean }
         Update: { category?: string, question?: string, answer?: string, sort_order?: number, is_published?: boolean }
+        Relationships: []
+      }
+      shipping_zones: {
+        Row: { id: number, name: string, base_cents: number, extra_kg_cents: number, min_days: number, max_days: number }
+        Insert: { name: string, base_cents: number, extra_kg_cents: number, min_days: number, max_days: number }
+        Update: { name?: string, base_cents?: number, extra_kg_cents?: number, min_days?: number, max_days?: number }
+        Relationships: []
+      }
+      shipping_departments: {
+        Row: { name: string, zone_id: number }
+        Insert: never
+        Update: { zone_id?: number }
+        Relationships: [
+          { foreignKeyName: 'shipping_departments_zone_id_fkey', columns: ['zone_id'], isOneToOne: false, referencedRelation: 'shipping_zones', referencedColumns: ['id'] },
+        ]
+      }
+      shipping_settings: {
+        Row: { id: boolean, free_from_cents: number | null }
+        Insert: never
+        Update: { free_from_cents?: number | null }
         Relationships: []
       }
       stock_alerts: {

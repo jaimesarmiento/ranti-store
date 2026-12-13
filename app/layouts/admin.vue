@@ -48,6 +48,7 @@ const links = computed<NavigationMenuItem[][]>(() => [
         ? { label: String(lowStock.value.low), color: lowStock.value.out ? 'error' : 'warning', variant: 'soft' }
         : undefined,
     },
+    { label: 'Envíos', icon: 'i-lucide-truck', to: '/admin/envios' },
     { label: 'Banners', icon: 'i-lucide-gallery-horizontal', to: '/admin/contenido/banners' },
     { label: 'Preguntas frecuentes', icon: 'i-lucide-circle-help', to: '/admin/contenido/preguntas' },
   ],
