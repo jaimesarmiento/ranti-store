@@ -35,6 +35,8 @@ describe('paymentConfirmedEmail', () => {
     expect(email.subject).toBe('Pago confirmado: pedido #1061')
     expect(plain(email.html)).toContain('S/ 273.00')
     expect(email.html).not.toContain('<b>Ana')
+    expect(email.html).toContain('/pedido/seguimiento?pedido=1061"')
+    expect(email.text).toContain('/pedido/seguimiento?pedido=1061')
   })
 })
 

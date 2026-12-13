@@ -57,6 +57,13 @@ const shortId = computed(() => order.value?.orderNumber || order.value?.orderId.
         icon="i-lucide-lock"
         label="Pagar ahora"
       />
+      <UButton
+        v-else
+        to="/pedido/seguimiento"
+        variant="outline"
+        icon="i-lucide-truck"
+        label="Ver seguimiento"
+      />
     </template>
     <p
       v-else

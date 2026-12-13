@@ -166,7 +166,7 @@ insert into public.faqs (category, question, answer, sort_order) values
   ('Envíos', '¿Desde qué monto el envío es gratis?',
    'Todas las compras desde S/ 500 tienen envío gratis a cualquier parte del Perú.', 2),
   ('Envíos', '¿Cómo hago seguimiento a mi pedido?',
-   'Al confirmar tu compra recibes un número de pedido. Con ese número puedes escribirnos por WhatsApp o desde la página de Contacto y te informamos el estado del envío.', 3),
+   'Entra a «Seguimiento de pedido», al pie de la página, y escribe tu número de pedido y el correo con el que compraste. Verás si está pagado, en camino o entregado. Si necesitas ayuda, escríbenos desde la página de Contacto.', 3),
   ('Pagos', '¿Qué medios de pago aceptan?',
    'Aceptamos tarjetas de crédito y débito (Visa, Mastercard y American Express) y Yape. Con Yape puedes pagar pedidos de hasta S/ 2,000. Los pagos se procesan con Mercado Pago: nunca vemos ni guardamos los datos de tu tarjeta.', 4),
   ('Pagos', '¿Puedo pagar en cuotas?',

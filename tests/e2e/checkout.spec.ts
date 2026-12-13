@@ -63,6 +63,13 @@ test.describe('purchase flow', () => {
     await expect(page).toHaveURL(/\/pedido\/confirmado/, { timeout: 40_000 })
     await expect(page.getByRole('heading', { name: '¡Gracias por tu compra!' })).toBeVisible()
     await expect(page.getByText('Pago confirmado')).toBeVisible()
+
+    // The tracking page already knows the number and email of this order
+    await page.getByRole('link', { name: 'Ver seguimiento' }).click()
+    await page.getByRole('button', { name: 'Ver estado' }).click()
+    await expect(page.getByRole('heading', { name: /^Pedido #\d+$/ })).toBeFocused()
+    await expect(page.getByText('Estamos preparando tu pedido')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Pagar ahora' })).toBeHidden()
   })
 
   test('shows validation errors without submitting the order', async ({ page }) => {

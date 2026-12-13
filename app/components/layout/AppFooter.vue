@@ -26,6 +26,7 @@ const columns = computed(() => [
   {
     title: 'Ayuda',
     links: [
+      { label: 'Seguimiento de pedido', to: '/pedido/seguimiento' },
       { label: 'Contacto', to: '/contacto' },
       { label: 'Preguntas frecuentes', to: '/preguntas-frecuentes' },
       { label: 'Libro de Reclamaciones', to: '/libro-de-reclamaciones' },

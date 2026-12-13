@@ -84,6 +84,9 @@ function textRows(rows: [string, string | null | undefined][]): string {
   return rows.filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`).join('\n')
 }
 
+/** The page asks for the email: it must not travel in the link. */
+const trackingUrl = (store: StoreInfo, number: number) => `${store.siteUrl}/pedido/seguimiento?pedido=${number}`
+
 // ---------------------------------------------------------------------------
 // Order confirmation
 // ---------------------------------------------------------------------------
@@ -119,10 +122,10 @@ export function orderConfirmationEmail(order: OrderEmailData, store: StoreInfo):
 
   const html = layout(store, `Pedido #${order.number} por ${formatPEN(order.totalCents)}`, `
 ${heading(`¡Gracias por tu compra${name ? `, ${name}` : ''}!`)}
-<p style="margin:0;">Registramos tu pedido <strong>#${order.number}</strong> el ${escapeHtml(formatLimaDate(order.createdAt))}. Está <strong>pendiente de pago</strong>; te avisaremos cuando se confirme y cuando salga a reparto.</p>
+<p style="margin:0;">Registramos tu pedido <strong>#${order.number}</strong> el ${escapeHtml(formatLimaDate(order.createdAt))}. Está <strong>pendiente de pago</strong>; te avisaremos cuando se confirme.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0 0;border-collapse:collapse;font-size:14px;">${items}${totals}</table>
 ${detailRows([['Comprobante', receipt], ['Dirección de entrega', address]])}
-${button(`${store.siteUrl}/productos`, 'Seguir comprando')}`)
+${button(trackingUrl(store, order.number), 'Ver mi pedido')}`)
 
   const text = [
     `¡Gracias por tu compra${name ? `, ${name}` : ''}!`,
@@ -135,6 +138,8 @@ ${button(`${store.siteUrl}/productos`, 'Seguir comprando')}`)
     `Total (IGV incluido): ${formatPEN(order.totalCents)}`,
     '',
     textRows([['Comprobante', receipt], ['Dirección de entrega', address]]),
+    '',
+    `Ver mi pedido: ${trackingUrl(store, order.number)}`,
     '',
     DEMO_NOTE,
   ].join('\n')
@@ -154,12 +159,14 @@ export function paymentConfirmedEmail(p: PaymentEmailData, store: StoreInfo): Em
 
   const html = layout(store, `Recibimos tu pago de ${formatPEN(p.totalCents)}`, `
 ${heading(title)}
-<p style="margin:0;">Recibimos tu pago de <strong>${formatPEN(p.totalCents)}</strong> por el pedido <strong>#${p.number}</strong>. Ya lo estamos preparando; te avisaremos cuando salga a reparto.</p>
-${button(`${store.siteUrl}/productos`, 'Seguir comprando')}`)
+<p style="margin:0;">Recibimos tu pago de <strong>${formatPEN(p.totalCents)}</strong> por el pedido <strong>#${p.number}</strong>. Ya lo estamos preparando; puedes ver su avance cuando quieras.</p>
+${button(trackingUrl(store, p.number), 'Ver mi pedido')}`)
 
   const text = [
     title,
-    `Recibimos tu pago de ${formatPEN(p.totalCents)} por el pedido #${p.number}. Ya lo estamos preparando; te avisaremos cuando salga a reparto.`,
+    `Recibimos tu pago de ${formatPEN(p.totalCents)} por el pedido #${p.number}. Ya lo estamos preparando.`,
+    '',
+    `Ver su avance: ${trackingUrl(store, p.number)}`,
     '',
     DEMO_NOTE,
   ].join('\n')
