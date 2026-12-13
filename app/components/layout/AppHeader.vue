@@ -12,16 +12,24 @@ function submitSearch() {
   navigateTo({ path: '/productos', query: search.value ? { q: search.value } : {} })
 }
 
+// All these links share the /productos path, so the query decides which one is
+// current. "partial" keeps it highlighted when sorting or filtering.
+const categoryLinks = computed(() => categories.value.map(c => ({
+  label: c.name,
+  to: `/productos?categoria=${c.slug}`,
+  exactQuery: 'partial' as const,
+})))
+
 const categoryItems = computed<DropdownMenuItem[]>(() => [
-  ...categories.value.map(c => ({ label: c.name, to: `/productos?categoria=${c.slug}` })),
+  ...categoryLinks.value,
   { type: 'separator' as const },
-  { label: 'Ver todo el catálogo', to: '/productos', icon: 'i-lucide-layout-grid' },
+  { label: 'Ver todo el catálogo', to: '/productos', icon: 'i-lucide-layout-grid', exactQuery: true },
 ])
 
 const navItems = computed<NavigationMenuItem[]>(() => [
   { label: 'Inicio', to: '/', icon: 'i-lucide-house' },
-  ...categories.value.map(c => ({ label: c.name, to: `/productos?categoria=${c.slug}`, exactQuery: true })),
-  { label: 'Ofertas', to: '/productos?ofertas=1', icon: 'i-lucide-flame', badge: 'Hot', exactQuery: true },
+  ...categoryLinks.value,
+  { label: 'Ofertas', to: '/productos?ofertas=1', icon: 'i-lucide-flame', badge: 'Hot', exactQuery: 'partial' },
 ])
 
 const mobileOpen = ref(false)
