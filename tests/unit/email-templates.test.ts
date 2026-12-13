@@ -5,6 +5,7 @@ import {
   contactReceivedEmail,
   escapeHtml,
   orderConfirmationEmail,
+  orderShippedEmail,
   paymentConfirmedEmail,
   staffComplaintNotification,
   staffContactNotification,
@@ -37,6 +38,25 @@ describe('paymentConfirmedEmail', () => {
     expect(email.html).not.toContain('<b>Ana')
     expect(email.html).toContain('/pedido/seguimiento?pedido=1061"')
     expect(email.text).toContain('/pedido/seguimiento?pedido=1061')
+  })
+})
+
+describe('orderShippedEmail', () => {
+  const address = { direccion: 'Av. Larco <1>', distrito: 'Miraflores', provincia: 'Lima', departamento: 'Lima' }
+
+  it('links to the tracking page and escapes what the customer typed', () => {
+    const email = orderShippedEmail({ number: 1061, customerName: '<b>Ana Quispe', address }, store)
+    expect(email.subject).toBe('Tu pedido #1061 está en camino')
+    expect(email.html).toContain('/pedido/seguimiento?pedido=1061"')
+    expect(email.html).toContain('Av. Larco &lt;1&gt; — Miraflores, Lima, Lima')
+    expect(email.html).not.toContain('<b>Ana')
+    expect(email.text).toContain('/pedido/seguimiento?pedido=1061')
+  })
+
+  it('works without a name or address', () => {
+    const email = orderShippedEmail({ number: 1061, customerName: null, address: {} }, store)
+    expect(email.html).toContain('Tu pedido está en camino')
+    expect(email.html).not.toContain('undefined')
   })
 })
 

@@ -61,7 +61,7 @@ const notice = computed(() => {
   if (o.paymentInReview) return { color: 'info' as const, icon: 'i-lucide-clock', title: 'Estamos verificando tu pago', description: 'Te avisaremos por correo apenas se confirme. No necesitas pagar de nuevo.' }
   switch (o.status) {
     case 'pending': return { color: 'warning' as const, icon: 'i-lucide-clock', title: 'Falta el pago', description: 'Prepararemos tu pedido cuando se confirme el pago.' }
-    case 'paid': return { color: 'info' as const, icon: 'i-lucide-package', title: 'Estamos preparando tu pedido', description: 'Vuelve a consultar aquí para saber cuándo sale a reparto.' }
+    case 'paid': return { color: 'info' as const, icon: 'i-lucide-package', title: 'Estamos preparando tu pedido', description: 'Te avisaremos por correo cuando salga a reparto.' }
     case 'shipped': return { color: 'info' as const, icon: 'i-lucide-truck', title: 'Tu pedido está en camino', description: 'Lo entregaremos en la dirección que indicaste al comprar.' }
     case 'delivered': return { color: 'success' as const, icon: 'i-lucide-package-check', title: 'Entregamos tu pedido', description: '¿Algo no está bien? Escríbenos desde la página de Contacto.' }
     case 'cancelled': return { color: 'neutral' as const, icon: 'i-lucide-circle-x', title: 'Este pedido fue cancelado', description: 'Si tienes dudas, escríbenos desde la página de Contacto.' }

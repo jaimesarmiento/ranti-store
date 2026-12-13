@@ -19,7 +19,7 @@ Tienda virtual de tecnología para Perú y Latinoamérica, hecha con **Nuxt 4 + 
 - Checkout peruano: boleta (DNI) o factura (RUC validado), envío por departamento (S/ 15 Lima y Callao, S/ 25 provincias, gratis desde S/ 500)
 - Pedidos creados en el servidor con precios de la base de datos y bloqueo de stock (función SQL `create_order`)
 - Contacto, Nosotros, Preguntas frecuentes y **Libro de Reclamaciones virtual** (obligatorio en Perú) con número correlativo
-- **Correos transaccionales** con Resend: confirmación de pedido, copia de la hoja de reclamación y acuse de los mensajes de contacto (máximo 3 por dirección y hora, para evitar spam)
+- **Correos transaccionales** con Resend: confirmación de pedido, pago confirmado, pedido en camino, copia de la hoja de reclamación y acuse de los mensajes de contacto (máximo 3 por dirección y hora, para evitar spam)
 - **Avísame cuando llegue:** en un producto agotado el visitante deja su correo; una tarea programada de Cloudflare (cada 15 minutos) le escribe una sola vez cuando vuelve el stock
 - Newsletter, botón de WhatsApp y modo claro / oscuro
 
