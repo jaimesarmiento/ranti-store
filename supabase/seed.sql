@@ -98,7 +98,7 @@ update public.banners set
 where title = 'Paga con Yape';
 
 insert into public.banners (title, subtitle, eyebrow, link, placement, is_active, sort_order) values
-  ('Envío gratis desde S/ 500', 'A todo el Perú, en 24 a 72 horas', 'Envíos', '/productos', 'promo', true, 3);
+  ('Envío gratis desde S/ 500', 'A todo el Perú', 'Envíos', '/productos', 'promo', true, 3);
 
 -- More products (free Unsplash photos in the "media" bucket)
 insert into public.products
@@ -162,7 +162,7 @@ values
 -- FAQs (editable from the admin panel; knowledge base for the future chatbot)
 insert into public.faqs (category, question, answer, sort_order) values
   ('Envíos', '¿Hacen envíos a todo el Perú?',
-   'Sí. Enviamos a los 25 departamentos. En Lima Metropolitana y Callao el envío cuesta S/ 15 y llega en 24 a 48 horas hábiles; en provincias cuesta S/ 25 y llega en 3 a 5 días hábiles.', 1),
+   'Sí. Enviamos a los 25 departamentos. El costo y el plazo dependen de tu departamento y del peso del pedido: los ves al elegir tu dirección, antes de pagar.', 1),
   ('Envíos', '¿Desde qué monto el envío es gratis?',
    'Todas las compras desde S/ 500 tienen envío gratis a cualquier parte del Perú.', 2),
   ('Envíos', '¿Cómo hago seguimiento a mi pedido?',
@@ -182,3 +182,19 @@ insert into public.faqs (category, question, answer, sort_order) values
 
 -- Sample orders from the last 30 days for the dashboard
 select public.reset_demo();
+
+-- Weight with its packaging (shipping is charged by weight)
+update public.products p
+set weight_grams = case
+  when c.slug = 'laptops' then 3000
+  when p.slug = 'wayra-gamer-7' then 700
+  when p.slug = 'inti-keys' then 1200
+  when p.slug = 'inti-power-20k' then 600
+  when p.slug = 'inti-watch-s' then 300
+  when p.slug = 'inti-mouse-pro' then 300
+  when p.slug = 'inti-charge-65' then 300
+  when p.slug = 'wayra-buds' then 200
+  else 500
+end
+from public.categories c
+where c.id = p.category_id;

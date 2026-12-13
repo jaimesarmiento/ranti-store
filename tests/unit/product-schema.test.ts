@@ -20,6 +20,7 @@ const valid: ProductInput = {
   price: 4299.9,
   compareAt: 4799,
   stock: 12,
+  weightGrams: 2400,
   specs: [{ key: 'Procesador', value: 'Intel Core i7' }, { key: 'RAM', value: '16 GB' }],
   images: ['products/andes-pro-14-1.webp'],
   isPublished: true,
@@ -84,6 +85,7 @@ describe('product record mapping', () => {
       compare_at_cents: 479900,
       category_id: 1,
       brand_id: 2,
+      weight_grams: 2400,
       specs: { Procesador: 'Intel Core i7', RAM: '16 GB' },
       is_published: true,
     })

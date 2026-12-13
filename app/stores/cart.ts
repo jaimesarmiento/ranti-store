@@ -53,6 +53,14 @@ export const useCartStore = defineStore('cart', () => {
     else item.quantity = qty
   }
 
+  /** Prices may have changed since the products were added. */
+  function syncPrices(products: { id: number, price_cents: number }[]) {
+    for (const product of products) {
+      const item = find(product.id)
+      if (item) item.priceCents = product.price_cents
+    }
+  }
+
   function remove(productId: number) {
     items.value = items.value.filter(i => i.productId !== productId)
   }
@@ -76,7 +84,7 @@ export const useCartStore = defineStore('cart', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items.value))
   }
 
-  return { items, count, subtotalCents, isEmpty, find, add, setQuantity, remove, clear, hydrate, persist }
+  return { items, count, subtotalCents, isEmpty, find, add, setQuantity, syncPrices, remove, clear, hydrate, persist }
 })
 
 function isCartItem(value: unknown): value is CartItem {

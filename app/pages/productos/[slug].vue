@@ -32,12 +32,13 @@ const { data: related } = await useAsyncData(`related-${slug}`, () =>
     : Promise.resolve([]),
 )
 
-const perks = [
-  { icon: 'i-lucide-truck', text: 'Envío a todo el Perú (gratis desde S/ 500)' },
+const freeFrom = useFreeShippingFrom()
+const perks = computed(() => [
+  { icon: 'i-lucide-truck', text: freeFrom.value ? `Envío a todo el Perú (gratis desde ${freeFrom.value})` : 'Envío a todo el Perú' },
   { icon: 'i-lucide-badge-check', text: 'Garantía oficial de 12 meses' },
   { icon: 'i-lucide-rotate-ccw', text: 'Cambios y devoluciones en 7 días' },
   { icon: 'i-lucide-smartphone', text: 'Paga con tarjeta o Yape' },
-]
+])
 
 useSeoMeta({
   title: p.name,

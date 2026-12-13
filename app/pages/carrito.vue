@@ -3,6 +3,7 @@ import { useCartStore } from '~/stores/cart'
 
 const cart = useCartStore()
 const img = useResponsiveImage()
+const { data: rates } = await useShippingRates()
 
 useSeoMeta({ title: 'Carrito', description: 'Revisa los productos de tu carrito en Ranti Store.', robots: 'noindex' })
 </script>
@@ -97,7 +98,8 @@ useSeoMeta({ title: 'Carrito', description: 'Revisa los productos de tu carrito 
 
           <OrderSummary
             :subtotal-cents="cart.subtotalCents"
-            :shipping-cents="shippingCost(cart.subtotalCents, null)"
+            :shipping-cents="rates && shippingCost(rates, { subtotalCents: cart.subtotalCents })"
+            :free-from-cents="rates?.freeFromCents"
           >
             <UButton
               to="/checkout"

@@ -482,6 +482,20 @@ async function onDelete() {
                 class="w-full"
               />
             </UFormField>
+            <UFormField
+              label="Peso con empaque (g)"
+              name="weightGrams"
+              required
+              help="Se usa para calcular el envío."
+            >
+              <UInputNumber
+                v-model="state.weightGrams"
+                :min="1"
+                :step="100"
+                :step-snapping="false"
+                class="w-full"
+              />
+            </UFormField>
           </div>
         </UCard>
 

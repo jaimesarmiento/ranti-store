@@ -26,6 +26,7 @@ Tienda virtual de tecnología para Perú y Latinoamérica, hecha con **Nuxt 4 + 
 **Panel de administración**
 - Dashboard de ventas: ingresos, pedidos, ticket promedio y clientes comparados con el periodo anterior, ventas por día, productos más vendidos, pedidos recientes y alertas de stock bajo
 - **Pedidos:** lista con búsqueda y filtro por estado, detalle con comprobante, envío y pago, y cambio de estado con reglas en la base de datos (el stock se descuenta al confirmar el pago y vuelve si se cancela antes del envío)
+- **Envíos:** zonas con tarifa base, costo por kilo extra y plazo; a qué zona pertenece cada departamento y desde qué monto el envío es gratis
 - Productos (publicar u ocultar), mensajes de contacto y reclamos con el plazo legal de 15 días hábiles calculado
 - Roles: `admin` (control total) y `demo_admin` (solo lectura)
 - Recuperación de contraseña por correo (`/recuperar` → `/nueva-clave`); la cuenta demo no puede cambiar la suya
@@ -168,6 +169,7 @@ Después de eso, **cada push a `master` se publica solo** (ver CI abajo). Para d
 - [x] Pagos en modo prueba con Mercado Pago (tarjeta y Yape)
 - [x] Clientes en el panel: pedidos y total comprado por cada uno
 - [x] Seguimiento de pedido sin cuenta, con número y correo (`/pedido/seguimiento`)
+- [x] Envíos por zona y peso, con tarifas editables desde el panel (`/admin/envios`)
 - [ ] Asistente de compras con IA que responde con el catálogo y las preguntas frecuentes
 - [x] Correos transaccionales (confirmación de pedido, copia del reclamo y contacto)
 - [ ] Edición completa de productos, banners, preguntas frecuentes e imágenes en el panel

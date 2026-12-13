@@ -2,12 +2,14 @@
 const config = useRuntimeConfig()
 const { data: categories } = await useCategories()
 
-const trust = [
-  { icon: 'i-lucide-truck', title: 'Envío a todo el Perú', text: 'Gratis desde S/ 500' },
+const freeFrom = useFreeShippingFrom()
+
+const trust = computed(() => [
+  { icon: 'i-lucide-truck', title: 'Envío a todo el Perú', text: freeFrom.value ? `Gratis desde ${freeFrom.value}` : 'A los 25 departamentos' },
   { icon: 'i-lucide-headset', title: 'Asesoría experta', text: 'Te ayudamos a elegir' },
   { icon: 'i-lucide-shield-check', title: 'Pago seguro', text: 'Tarjeta o Yape' },
   { icon: 'i-lucide-badge-check', title: 'Garantía oficial', text: '12 meses en todo' },
-]
+])
 
 const columns = computed(() => [
   {
