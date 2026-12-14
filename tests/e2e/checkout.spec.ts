@@ -26,8 +26,11 @@ test.describe('purchase flow', () => {
     await page.getByRole('textbox', { name: /^DNI/ }).fill('12345678')
     await page.getByRole('combobox', { name: 'Departamento' }).click()
     await page.getByRole('option', { name: 'Arequipa' }).click()
-    await page.getByLabel('Provincia').fill('Arequipa')
-    await page.getByLabel('Distrito').fill('Yanahuara')
+    await page.getByRole('button', { name: 'Provincia' }).click()
+    await page.getByRole('option', { name: 'Arequipa' }).click()
+    await page.getByRole('button', { name: 'Distrito' }).click()
+    await page.getByPlaceholder('Buscar', { exact: true }).fill('yana')
+    await page.getByRole('option', { name: 'Yanahuara' }).click()
     await page.getByLabel('Dirección').fill('Calle Misti 456')
 
     // Arequipa pays the provinces rate (the product costs less than S/ 500)

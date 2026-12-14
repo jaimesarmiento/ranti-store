@@ -16,7 +16,7 @@ Tienda virtual de tecnología para Perú y Latinoamérica, hecha con **Nuxt 4 + 
 - Ficha de producto con galería, especificaciones, ahorro, IGV desglosado y productos relacionados
 - **Comparador de productos:** hasta 4 de la misma categoría, con las especificaciones lado a lado, las diferencias resaltadas y el mejor precio marcado
 - Carrito persistente (sobrevive a recargas y se sincroniza entre pestañas)
-- Checkout peruano: boleta (DNI) o factura (RUC validado), envío por departamento (S/ 15 Lima y Callao, S/ 25 provincias, gratis desde S/ 500)
+- Checkout peruano: boleta (DNI) o factura (RUC validado), envío por departamento, con listas de provincia y distrito (S/ 15 Lima y Callao, S/ 25 provincias, gratis desde S/ 500)
 - Pedidos creados en el servidor con precios de la base de datos y bloqueo de stock (función SQL `create_order`)
 - Contacto, Nosotros, Preguntas frecuentes y **Libro de Reclamaciones virtual** (obligatorio en Perú) con número correlativo
 - **Correos transaccionales** con Resend: confirmación de pedido, pago confirmado, pedido en camino, pago devuelto, copia de la hoja de reclamación y acuse de los mensajes de contacto (máximo 3 por dirección y hora, para evitar spam)
@@ -181,5 +181,7 @@ Después de eso, **cada push a `master` se publica solo** (ver CI abajo). Para d
 - [ ] Facturación electrónica en modo demo (Nubefact)
 
 ## Créditos
+
+Provincias y distritos: lista generada a partir de [peru-ubigeo](https://github.com/Komarcalabs/ubigeoperu) (MIT) y [ubigeo-peru](https://github.com/peru-code-dev/ubigeo-peru) (MIT).
 
 Fotos de productos, categorías y banners: [Unsplash](https://unsplash.com) (licencia Unsplash, uso comercial permitido). Las marcas Andes Tech, Kallpa, Wayra Audio e Inti Devices son ficticias.

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ProductSummary } from '~/services/catalog'
 import { clampQuantity, useCartStore } from '~/stores/cart'
-import { MAX_QTY_PER_ITEM } from '~~/shared/schemas/checkout'
+import { MAX_QTY_PER_ITEM } from '~~/shared/utils/stock'
 
 const props = defineProps<{ product: ProductSummary }>()
 

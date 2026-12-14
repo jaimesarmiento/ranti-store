@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { MAX_QTY_PER_ITEM } from '~~/shared/schemas/checkout'
+import { MAX_QTY_PER_ITEM } from '~~/shared/utils/stock'
 
 export interface CartItem {
   productId: number
