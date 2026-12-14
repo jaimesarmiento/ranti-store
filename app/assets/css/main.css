@@ -15,6 +15,14 @@
   --color-warn: #f59e0b; /* countdown and highlights */
 }
 
+/* Hover of buttons and links: Nuxt UI fades the color to 75%, which drops the
+   text below AA. These move away from the page background instead: darker in
+   light mode, lighter in dark mode */
+@theme inline {
+  --color-primary-hover: color-mix(in oklab, var(--ui-primary) 85%, var(--ui-text-highlighted));
+  --color-error-hover: color-mix(in oklab, var(--ui-error) 85%, var(--ui-text-highlighted));
+}
+
 /* WCAG AA contrast (at least 4.5:1 for normal text) */
 :root {
   --ui-primary: var(--ui-color-primary-600); /* blue 600: 5.2:1 on white */
