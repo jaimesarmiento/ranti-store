@@ -1,10 +1,10 @@
 import { z } from './zod'
 import { isValidDNI, isValidRUC } from '../utils/peru'
 import { DEPARTAMENTOS } from '../utils/shipping'
+import { MAX_QTY_PER_ITEM } from '../utils/stock'
+import { districtsOf, provincesOf } from '../utils/ubigeo'
 
 // A single schema for the form (client) and the endpoint (server)
-
-export const MAX_QTY_PER_ITEM = 10
 
 export const checkoutItemSchema = z.object({
   productId: z.number().int().positive(),
@@ -23,8 +23,8 @@ export const checkoutSchema = z
     documentNumber: z.string().trim().regex(/^(\d{8}|\d{11})$/, 'Ingresa tu DNI (8 dígitos) o RUC (11 dígitos)'),
     businessName: z.string().trim().max(200).optional(),
     departamento: z.enum(DEPARTAMENTOS, 'Elige un departamento'),
-    provincia: z.string().trim().min(2, 'Ingresa la provincia').max(80),
-    distrito: z.string().trim().min(2, 'Ingresa el distrito').max(80),
+    provincia: z.string('Elige una provincia').max(80),
+    distrito: z.string('Elige un distrito').max(80),
     direccion: z.string().trim().min(5, 'Ingresa la dirección').max(200),
     referencia: z.string().trim().max(200).optional(),
     items: z.array(checkoutItemSchema).min(1, 'El carrito está vacío').max(50),
@@ -43,6 +43,12 @@ export const checkoutSchema = z
       if (!data.businessName || data.businessName.length < 3) {
         ctx.addIssue({ code: 'custom', path: ['businessName'], message: 'Ingresa la razón social' })
       }
+    }
+    if (!provincesOf(data.departamento).includes(data.provincia)) {
+      ctx.addIssue({ code: 'custom', path: ['provincia'], message: 'Elige una provincia' })
+    }
+    else if (!districtsOf(data.departamento, data.provincia).includes(data.distrito)) {
+      ctx.addIssue({ code: 'custom', path: ['distrito'], message: 'Elige un distrito' })
     }
     const ids = data.items.map(i => i.productId)
     if (new Set(ids).size !== ids.length) {

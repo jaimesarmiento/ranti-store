@@ -5,6 +5,7 @@ import { getCartProducts } from '~/services/shipping'
 import { useCartStore } from '~/stores/cart'
 import { checkoutSchema, type CheckoutData, type CheckoutResult } from '~~/shared/schemas/checkout'
 import { DEPARTAMENTOS } from '~~/shared/utils/shipping'
+import { districtsOf, provincesOf } from '~~/shared/utils/ubigeo'
 
 const cart = useCartStore()
 const toast = useToast()
@@ -21,13 +22,25 @@ const state = reactive({
   documentNumber: '',
   businessName: '',
   departamento: undefined as (typeof DEPARTAMENTOS)[number] | undefined,
-  provincia: '',
-  distrito: '',
+  provincia: undefined as string | undefined,
+  distrito: undefined as string | undefined,
   direccion: '',
   referencia: '',
 })
 
 const isFactura = computed(() => state.documentType === 'factura')
+
+const provinces = computed(() => provincesOf(state.departamento))
+const districts = computed(() => districtsOf(state.departamento, state.provincia))
+
+// A new department or province clears what depended on it. When there is only
+// one choice (Callao), it is already made.
+watch(() => state.departamento, () => {
+  state.provincia = provinces.value.length === 1 ? provinces.value[0] : undefined
+})
+watch(() => [state.departamento, state.provincia], () => {
+  state.distrito = districts.value.length === 1 ? districts.value[0] : undefined
+})
 
 // Rates, prices and weights are read again on every visit: the cart may be
 // days old and the rates may come from a cached page
@@ -236,14 +249,19 @@ async function onSubmit(_event: FormSubmitEvent<CheckoutData>) {
                     class="w-full"
                   />
                 </UFormField>
+                <!-- Searchable: the trigger is a button, so its name also says what is chosen -->
                 <UFormField
                   label="Provincia"
                   name="provincia"
                   required
                 >
-                  <UInput
+                  <USelectMenu
                     v-model="state.provincia"
-                    autocomplete="address-level2"
+                    :aria-label="`Provincia: ${state.provincia ?? 'sin elegir'}`"
+                    :items="provinces"
+                    :disabled="!state.departamento"
+                    :placeholder="state.departamento ? 'Elige' : 'Primero el departamento'"
+                    :search-input="{ placeholder: 'Buscar' }"
                     class="w-full"
                   />
                 </UFormField>
@@ -252,9 +270,13 @@ async function onSubmit(_event: FormSubmitEvent<CheckoutData>) {
                   name="distrito"
                   required
                 >
-                  <UInput
+                  <USelectMenu
                     v-model="state.distrito"
-                    autocomplete="address-level3"
+                    :aria-label="`Distrito: ${state.distrito ?? 'sin elegir'}`"
+                    :items="districts"
+                    :disabled="!state.provincia"
+                    :placeholder="state.provincia ? 'Elige' : 'Primero la provincia'"
+                    :search-input="{ placeholder: 'Buscar' }"
                     class="w-full"
                   />
                 </UFormField>

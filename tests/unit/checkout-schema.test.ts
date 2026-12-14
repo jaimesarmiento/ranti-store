@@ -48,6 +48,12 @@ describe('checkoutSchema', () => {
     expect(errorPaths({ ...valid, departamento: 'Narnia' })).toContain('departamento')
   })
 
+  it('only accepts provinces of the department and districts of the province', () => {
+    expect(errorPaths({ ...valid, provincia: 'Arequipa' })).toEqual(['provincia'])
+    expect(errorPaths({ ...valid, distrito: 'Yanahuara' })).toEqual(['distrito'])
+    expect(errorPaths({ ...valid, provincia: undefined, distrito: undefined })).toEqual(['provincia', 'distrito'])
+  })
+
   it('rejects an empty cart, out-of-range quantities and duplicate products', () => {
     expect(errorPaths({ ...valid, items: [] })).toContain('items')
     expect(errorPaths({ ...valid, items: [{ productId: 1, quantity: 11 }] })).toContain('items.0.quantity')

@@ -9,5 +9,8 @@ export default defineAppConfig({
         base: 'font-semibold',
       },
     },
+    // Readable also over the hover background
+    select: { slots: { placeholder: 'text-muted' } },
+    selectMenu: { slots: { placeholder: 'text-muted' } },
   },
 })

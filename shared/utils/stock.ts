@@ -1,6 +1,9 @@
 // Low stock: shared by the admin panel (badges, filters) and the scheduled
 // task that emails the store when a product runs low.
 
+/** Units of the same product allowed in one order. */
+export const MAX_QTY_PER_ITEM = 10
+
 /** Products at or below this stock count as low stock. */
 export const LOW_STOCK_THRESHOLD = 5
 
