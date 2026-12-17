@@ -186,6 +186,18 @@ export type Database = {
         Update: { free_from_cents?: number | null }
         Relationships: []
       }
+      assistant_settings: {
+        Row: { id: boolean, daily_limit: number }
+        Insert: never
+        Update: { daily_limit?: number }
+        Relationships: []
+      }
+      assistant_usage: {
+        Row: { day: string, visitor: string, answers: number }
+        Insert: { day: string, visitor: string, answers?: number }
+        Update: { answers?: number }
+        Relationships: []
+      }
       stock_alerts: {
         Row: { id: number, product_id: number, email: string, created_at: string, notified_at: string | null }
         Insert: { product_id: number, email: string, created_at?: string, notified_at?: string | null }
@@ -277,6 +289,9 @@ export type Database = {
     Functions: {
       is_admin: { Args: Record<string, never>, Returns: boolean }
       is_staff: { Args: Record<string, never>, Returns: boolean }
+      assistant_take_answer: { Args: { p_visitor: string, p_per_visitor: number }, Returns: 'ok' | 'store_limit' | 'visitor_limit' }
+      assistant_return_answer: { Args: { p_visitor: string }, Returns: undefined }
+      assistant_answers_today: { Args: Record<string, never>, Returns: number | null }
       admin_kpis: {
         Args: { days?: number }
         Returns: { revenue_cents: number, orders_count: number, avg_ticket_cents: number, customers_count: number }[]

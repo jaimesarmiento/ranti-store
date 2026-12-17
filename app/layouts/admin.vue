@@ -51,6 +51,7 @@ const links = computed<NavigationMenuItem[][]>(() => [
     { label: 'Envíos', icon: 'i-lucide-truck', to: '/admin/envios' },
     { label: 'Banners', icon: 'i-lucide-gallery-horizontal', to: '/admin/contenido/banners' },
     { label: 'Preguntas frecuentes', icon: 'i-lucide-circle-help', to: '/admin/contenido/preguntas' },
+    { label: 'Asistente', icon: 'i-lucide-sparkles', to: '/admin/asistente' },
   ],
   [
     {

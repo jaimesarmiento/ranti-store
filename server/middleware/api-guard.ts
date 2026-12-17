@@ -12,6 +12,9 @@ const LIMITS: Record<string, LimiterName> = {
   '/api/reclamaciones': 'FORMS_LIMITER',
   '/api/avisame': 'FORMS_LIMITER',
   '/api/newsletter': 'FORMS_LIMITER',
+  // Daily quotas are counted in the database; this only stops floods
+  '/api/asistente/sesion': 'FORMS_LIMITER',
+  '/api/asistente/mensaje': 'CHECKOUT_LIMITER',
 }
 
 export default defineEventHandler(async (event) => {
