@@ -110,6 +110,11 @@ export default defineNuxtConfig({
     // NUXT_MERCADOPAGO_WEBHOOK_SECRET checks its notifications).
     mercadopagoAccessToken: '',
     mercadopagoWebhookSecret: '',
+    // Server only: shopping assistant. NUXT_ANTHROPIC_API_KEY (Claude; empty = the
+    // chat answers from the FAQs without AI) and the secret key of its own
+    // Turnstile widget, NUXT_ASSISTANT_TURNSTILE_SECRET (required in production).
+    anthropicApiKey: '',
+    assistantTurnstileSecret: '',
     public: {
       // Demo account (demo_admin role, read-only) shown on /login
       demoEmail: '',
@@ -118,6 +123,9 @@ export default defineNuxtConfig({
       // login and password recovery CAPTCHA. Empty = no CAPTCHA. The secret key
       // only goes in Supabase (Authentication → Attack Protection).
       turnstileSiteKey: '',
+      // Site key of the shopping assistant's own Turnstile widget
+      // (NUXT_PUBLIC_ASSISTANT_TURNSTILE_SITE_KEY). Its secret goes in Cloudflare.
+      assistantTurnstileSiteKey: '',
       // Mercado Pago public key (NUXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY). Empty = no
       // online payments: orders just stay pending.
       mercadopagoPublicKey: '',

@@ -19,5 +19,6 @@
     <LayoutAppFooter />
     <CompareBar />
     <LayoutWhatsAppButton />
+    <LayoutAssistantChat />
   </div>
 </template>

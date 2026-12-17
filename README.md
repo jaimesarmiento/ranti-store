@@ -21,12 +21,14 @@ Tienda virtual de tecnología para Perú y Latinoamérica, hecha con **Nuxt 4 + 
 - Contacto, Nosotros, Preguntas frecuentes y **Libro de Reclamaciones virtual** (obligatorio en Perú) con número correlativo
 - **Correos transaccionales** con Resend: confirmación de pedido, pago confirmado, pedido en camino, pago devuelto, copia de la hoja de reclamación y acuse de los mensajes de contacto (máximo 3 por dirección y hora, para evitar spam)
 - **Avísame cuando llegue:** en un producto agotado el visitante deja su correo; una tarea programada de Cloudflare (cada 15 minutos) le escribe una sola vez cuando vuelve el stock
+- **Asistente de compras con IA** (Claude Haiku 5.5): recomienda productos del catálogo con enlace y precio, y responde dudas con las preguntas frecuentes. Pide Turnstile al abrirse, da 5 respuestas con IA por visitante al día y la tienda tiene un tope diario (máximo 100). Sin clave de Anthropic o al llegar al tope, responde buscando en las preguntas frecuentes y el catálogo, sin IA
 - Newsletter, botón de WhatsApp y modo claro / oscuro
 
 **Panel de administración**
 - Dashboard de ventas: ingresos, pedidos, ticket promedio y clientes comparados con el periodo anterior, ventas por día, productos más vendidos, pedidos recientes y alertas de stock bajo
 - **Pedidos:** lista con búsqueda y filtro por estado, detalle con comprobante, envío y pago, y cambio de estado con reglas en la base de datos (el stock se descuenta al confirmar el pago y vuelve si se cancela antes del envío)
 - **Envíos:** zonas con tarifa base, costo por kilo extra y plazo; a qué zona pertenece cada departamento y desde qué monto el envío es gratis
+- **Asistente:** respuestas con IA usadas hoy y tope diario editable (de 0 a 100)
 - Productos (publicar u ocultar), mensajes de contacto y reclamos con el plazo legal de 15 días hábiles calculado
 - Roles: `admin` (control total) y `demo_admin` (solo lectura)
 - Recuperación de contraseña por correo (`/recuperar` → `/nueva-clave`); la cuenta demo no puede cambiar la suya
@@ -131,7 +133,7 @@ pnpm build
 pnpm exec wrangler deploy --secrets-file secretos.json   # primera vez
 ```
 
-`secretos.json` contiene `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY`, `NUXT_SUPABASE_SECRET_KEY`, `NUXT_RESEND_API_KEY` (opcional, para los correos), `NUXT_MERCADOPAGO_ACCESS_TOKEN` y `NUXT_MERCADOPAGO_WEBHOOK_SECRET` (pagos) y, si quieres el botón de la cuenta demo, `NUXT_PUBLIC_DEMO_EMAIL` y `NUXT_PUBLIC_DEMO_PASSWORD`. **No lo subas al repositorio** y bórralo después. Luego define la URL pública:
+`secretos.json` contiene `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY`, `NUXT_SUPABASE_SECRET_KEY`, `NUXT_RESEND_API_KEY` (opcional, para los correos), `NUXT_MERCADOPAGO_ACCESS_TOKEN` y `NUXT_MERCADOPAGO_WEBHOOK_SECRET` (pagos), `NUXT_ANTHROPIC_API_KEY` y `NUXT_ASSISTANT_TURNSTILE_SECRET` (opcionales, para el asistente con IA; sin ambas responde sin IA) y, si quieres el botón de la cuenta demo, `NUXT_PUBLIC_DEMO_EMAIL` y `NUXT_PUBLIC_DEMO_PASSWORD`. **No lo subas al repositorio** y bórralo después. Luego define la URL pública:
 
 ```bash
 pnpm exec wrangler secret put NUXT_PUBLIC_SITE_URL
@@ -171,12 +173,12 @@ Después de eso, **cada push a `master` se publica solo** (ver CI abajo). Para d
 - [x] Seguimiento de pedido sin cuenta, con número y correo (`/pedido/seguimiento`)
 - [x] Envíos por zona y peso, con tarifas editables desde el panel (`/admin/envios`)
 - [x] Devolución de pagos con Mercado Pago desde el panel
-- [ ] Asistente de compras con IA que responde con el catálogo y las preguntas frecuentes
+- [x] Asistente de compras con IA que responde con el catálogo y las preguntas frecuentes
 - [x] Correos transaccionales (confirmación de pedido, copia del reclamo y contacto)
 - [ ] Edición completa de productos, banners, preguntas frecuentes e imágenes en el panel
 - [x] Comparador de productos (misma categoría, hasta 4)
 - [x] Aviso de reposición de stock ("Avísame cuando llegue")
-- [ ] Selector completo de ubigeo (provincias y distritos)
+- [x] Selector completo de ubigeo (provincias y distritos)
 - [ ] Analíticas de comportamiento con PostHog
 - [ ] Facturación electrónica en modo demo (Nubefact)
 
