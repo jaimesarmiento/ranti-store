@@ -137,7 +137,7 @@ function onKeydown(event: KeyboardEvent) {
     <button
       type="button"
       class="fixed right-5 z-40 flex items-center gap-2 rounded-full bg-primary px-4 py-3 font-semibold text-inverted shadow-lg hover:bg-primary-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      :class="whatsapp ? 'bottom-20' : 'bottom-5'"
+      :class="whatsapp ? 'bottom-[calc(5rem+var(--compare-bar-height,0px))]' : 'bottom-[calc(1.25rem+var(--compare-bar-height,0px))]'"
     >
       <UIcon
         name="i-lucide-sparkles"

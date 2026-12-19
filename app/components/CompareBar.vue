@@ -8,6 +8,20 @@ const img = useResponsiveImage()
 
 // Hidden on the comparison page itself, where the table already shows the selection
 const visible = computed(() => compare.count > 0 && route.path !== '/comparar')
+
+// The floating buttons (WhatsApp and assistant) sit above the bar, whose height
+// changes when the products wrap
+const bar = useTemplateRef<HTMLElement>('bar')
+watch(bar, (el, _, onCleanup) => {
+  if (!el) return
+  const root = document.documentElement
+  const observer = new ResizeObserver(() => root.style.setProperty('--compare-bar-height', `${el.offsetHeight}px`))
+  observer.observe(el)
+  onCleanup(() => {
+    observer.disconnect()
+    root.style.removeProperty('--compare-bar-height')
+  })
+})
 </script>
 
 <template>
@@ -20,6 +34,7 @@ const visible = computed(() => compare.count > 0 && route.path !== '/comparar')
         aria-hidden="true"
       />
       <section
+        ref="bar"
         aria-label="Comparación de productos"
         class="fixed inset-x-0 bottom-0 z-40 border-t border-default bg-card/95 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] backdrop-blur"
       >
