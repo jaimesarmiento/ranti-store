@@ -33,9 +33,9 @@
   "vars": {
     // Cloudflare Turnstile site key (CAPTCHA on /login and /recuperar)
     "NUXT_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAGlCrm7imI45FsYG",
-    // The shopping assistant's own Turnstile widget goes here as
-    // NUXT_PUBLIC_ASSISTANT_TURNSTILE_SITE_KEY. Its secret and the Anthropic key
-    // are secrets; without them the chat answers from the FAQs, without AI.
+    // The shopping assistant's own Turnstile widget. Its secret and the Anthropic
+    // key are secrets; without them the chat answers from the FAQs, without AI.
+    "NUXT_PUBLIC_ASSISTANT_TURNSTILE_SITE_KEY": "0x4AAAAAAG3lsbD-FyyvglTR",
     // Mercado Pago public key, test environment (the access token is a secret)
     "NUXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY": "APP_USR-054d4e4b-cb60-4b2a-9d46-6dab6d76aa37",
     // Resized photos through Cloudflare Image Transformations (app/utils/images.ts)
