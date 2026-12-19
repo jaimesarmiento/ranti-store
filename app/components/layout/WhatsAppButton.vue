@@ -9,7 +9,7 @@ const message = encodeURIComponent('Hola Ranti Store, quisiera más información
     :href="`https://wa.me/${number}?text=${message}`"
     target="_blank"
     rel="noopener"
-    class="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-[#1f8f4e] px-4 py-3 text-white font-semibold shadow-lg hover:bg-[#187a42] focus-visible:outline-3 focus-visible:outline-offset-2"
+    class="fixed bottom-[calc(1.25rem+var(--compare-bar-height,0px))] right-5 z-40 flex items-center gap-2 rounded-full bg-[#1f8f4e] px-4 py-3 text-white font-semibold shadow-lg hover:bg-[#187a42] focus-visible:outline-3 focus-visible:outline-offset-2"
   >
     <UIcon
       name="i-lucide-message-circle"

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// Cloudflare Turnstile (CAPTCHA). Supabase Auth checks the token when
-// "Captcha protection" is enabled. Without a site key nothing is rendered.
+// Cloudflare Turnstile (CAPTCHA). Supabase Auth checks the login token when
+// "Captcha protection" is enabled; the server checks the assistant's one.
+// Without a site key nothing is rendered.
 
 interface Turnstile {
   render: (el: HTMLElement, options: Record<string, unknown>) => string
@@ -16,7 +17,9 @@ const token = defineModel<string>({ default: '' })
 /** True when the widget cannot run (bad key, blocked script, network). */
 const failed = defineModel<boolean>('failed', { default: false })
 
-const siteKey = useRuntimeConfig().public.turnstileSiteKey as string
+// The login widget by default; the shopping assistant has its own
+const props = defineProps<{ siteKey?: string }>()
+const siteKey = props.siteKey ?? useRuntimeConfig().public.turnstileSiteKey as string
 const container = useTemplateRef<HTMLDivElement>('container')
 let widgetId: string | undefined
 
@@ -91,7 +94,9 @@ defineExpose({ reset })
       class="text-sm text-error"
       role="alert"
     >
-      No pudimos cargar la verificación anti-robots. Recarga la página; si sigue fallando, intenta ingresar igual.
+      <slot name="failed">
+        No pudimos cargar la verificación anti-robots. Recarga la página; si sigue fallando, intenta ingresar igual.
+      </slot>
     </p>
   </div>
 </template>
