@@ -2,8 +2,10 @@
 import { FetchError } from 'ofetch'
 import { ASSISTANT_MAX_CHARS, ASSISTANT_MAX_TURNS, type AssistantMessage, type AssistantReply } from '~~/shared/utils/assistant'
 
-// Shopping assistant: floating button + side panel. The conversation and the
-// ticket live in sessionStorage, so they last while the tab is open.
+// Shopping assistant: floating button + chat. On desktop it is a small window
+// above the button and the store stays usable; on phones it is a sheet that
+// covers most of the screen. The conversation and the ticket live in
+// sessionStorage, so they last while the tab is open.
 
 interface ChatEntry {
   role: 'user' | 'assistant'
@@ -25,6 +27,7 @@ const siteKey = config.assistantTurnstileSiteKey as string
 const whatsapp = Boolean(config.whatsappNumber)
 
 const open = ref(false)
+const desktop = ref(false)
 const ticket = ref('')
 const ai = ref(true)
 const entries = ref<ChatEntry[]>([])
@@ -42,6 +45,14 @@ const finished = computed(() => userTurns.value >= ASSISTANT_MAX_TURNS)
 const remaining = computed(() => [...entries.value].reverse().find(e => e.reply?.remaining !== undefined)?.reply?.remaining)
 
 onMounted(() => {
+  const query = window.matchMedia('(min-width: 640px)')
+  const update = () => {
+    desktop.value = query.matches
+  }
+  update()
+  query.addEventListener('change', update)
+  onScopeDispose(() => query.removeEventListener('change', update), true)
+
   try {
     const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null') as { ticket: string, ai: boolean, entries: ChatEntry[] } | null
     if (saved) {
@@ -82,6 +93,28 @@ watch(captchaToken, (token) => {
   if (token && !ticket.value) startSession(token)
 })
 
+const contentProps = {
+  // On desktop the store stays usable: clicking it does not close the chat
+  onInteractOutside: (event: Event) => {
+    if (desktop.value) event.preventDefault()
+  },
+  // Ready to type. Not on phones, where the keyboard would cover the chat
+  onOpenAutoFocus: (event: Event) => {
+    const textarea = input.value?.textareaRef
+    if (!desktop.value || !textarea) return
+    event.preventDefault()
+    textarea.focus()
+  },
+}
+
+// Opening the chat again shows the last message
+watch(list, el => el?.scrollTo({ top: el.scrollHeight }))
+
+/** Links open behind the window; on phones the sheet would hide the page. */
+function onLink() {
+  if (!desktop.value) open.value = false
+}
+
 async function scrollToEnd() {
   await nextTick()
   list.value?.scrollTo({ top: list.value.scrollHeight, behavior: 'smooth' })
@@ -109,7 +142,9 @@ async function send(text = draft.value) {
   }
   finally {
     sending.value = false
-    scrollToEnd()
+    await scrollToEnd()
+    // A clicked suggestion is gone and leaves the focus nowhere
+    if (document.activeElement === document.body) (desktop.value ? input.value?.textareaRef : list.value)?.focus()
   }
 }
 
@@ -128,11 +163,31 @@ function onKeydown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <USlideover
+  <UModal
     v-model:open="open"
     title="Asistente de compras"
     description="Te ayuda a elegir productos y resuelve dudas sobre envíos y pagos."
-    :ui="{ body: 'p-0 sm:p-0 flex flex-col', footer: 'flex-col items-stretch gap-2' }"
+    fullscreen
+    :modal="!desktop"
+    :overlay="!desktop"
+    :content="contentProps"
+    :close="{ size: 'lg' }"
+    :ui="{
+      content: [
+        whatsapp ? '[--chat-bottom:calc(8.75rem+var(--compare-bar-height,0px))]' : '[--chat-bottom:calc(5rem+var(--compare-bar-height,0px))]',
+        'top-10 overflow-hidden rounded-t-2xl shadow-2xl ring ring-default',
+        'data-[state=open]:animate-[slide-in-from-bottom_200ms_ease-out] data-[state=closed]:animate-[slide-out-to-bottom_200ms_ease-in]',
+        'sm:top-auto sm:left-auto sm:right-5 sm:bottom-(--chat-bottom) sm:h-[min(37.5rem,calc(100dvh-var(--chat-bottom)-1rem))] sm:w-100 sm:rounded-2xl sm:origin-bottom-right',
+        'sm:data-[state=open]:animate-[chat-in_200ms_ease-out] sm:data-[state=closed]:animate-[chat-out_150ms_ease-in]',
+      ].join(' '),
+      header: 'gap-1 py-2 pl-4 pr-2 sm:pl-4 sm:pr-2 min-h-14',
+      wrapper: 'flex-1',
+      title: 'flex items-center gap-2',
+      description: 'sr-only',
+      close: 'static size-10 justify-center',
+      body: 'p-0 sm:p-0 flex flex-col',
+      footer: 'flex-col items-stretch gap-2 sm:px-4',
+    }"
   >
     <button
       type="button"
@@ -140,18 +195,44 @@ function onKeydown(event: KeyboardEvent) {
       :class="whatsapp ? 'bottom-[calc(5rem+var(--compare-bar-height,0px))]' : 'bottom-[calc(1.25rem+var(--compare-bar-height,0px))]'"
     >
       <UIcon
-        name="i-lucide-sparkles"
+        :name="open ? 'i-lucide-chevron-down' : 'i-lucide-sparkles'"
         class="size-6"
         aria-hidden="true"
       />
       <span class="hidden sm:inline">Asistente</span>
-      <span class="sr-only sm:hidden">Abrir el asistente de compras</span>
+      <span class="sr-only sm:hidden">Asistente de compras</span>
     </button>
+
+    <template #title>
+      <span class="flex size-8 items-center justify-center rounded-full bg-primary text-inverted">
+        <UIcon
+          name="i-lucide-sparkles"
+          class="size-4"
+          aria-hidden="true"
+        />
+      </span>
+      Asistente de compras
+    </template>
+
+    <template #actions>
+      <UButton
+        v-if="ticket && entries.length"
+        icon="i-lucide-rotate-ccw"
+        color="neutral"
+        variant="ghost"
+        size="lg"
+        class="size-10 justify-center"
+        aria-label="Empezar otra conversación"
+        title="Empezar otra conversación"
+        :disabled="sending"
+        @click="restart"
+      />
+    </template>
 
     <template #body>
       <div
         v-if="!ticket"
-        class="space-y-4 p-4 sm:p-6"
+        class="space-y-4 p-4"
       >
         <p class="text-sm text-muted">
           Antes de empezar, confirmamos que no eres un robot.
@@ -184,7 +265,8 @@ function onKeydown(event: KeyboardEvent) {
       <div
         v-else
         ref="list"
-        class="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6"
+        tabindex="-1"
+        class="flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 outline-none"
       >
         <div
           v-if="!entries.length"
@@ -242,13 +324,29 @@ function onKeydown(event: KeyboardEvent) {
                   <NuxtLink
                     :to="`/productos/${product.slug}`"
                     class="flex items-center justify-between gap-3 rounded-md border border-default bg-default px-3 py-2 hover:border-primary"
-                    @click="open = false"
+                    @click="onLink"
                   >
                     <span class="font-medium text-primary">{{ product.name }}</span>
                     <span class="shrink-0">{{ formatPEN(product.priceCents) }}</span>
                   </NuxtLink>
                 </li>
               </ul>
+              <p
+                v-if="entry.reply?.mode === 'search'"
+                class="text-xs text-muted"
+              >
+                ¿No resolvió tu duda? Mira las
+                <NuxtLink
+                  to="/preguntas-frecuentes"
+                  class="text-primary underline"
+                  @click="onLink"
+                >preguntas frecuentes</NuxtLink>
+                o <NuxtLink
+                  to="/contacto"
+                  class="text-primary underline"
+                  @click="onLink"
+                >escríbenos</NuxtLink>.
+              </p>
             </div>
           </li>
           <li
@@ -305,7 +403,6 @@ function onKeydown(event: KeyboardEvent) {
           placeholder="Escribe tu pregunta"
           aria-label="Tu pregunta"
           class="flex-1"
-          :disabled="sending"
           @keydown="onKeydown"
         />
         <UButton
@@ -326,5 +423,5 @@ function onKeydown(event: KeyboardEvent) {
         No compartas datos personales en este chat.
       </p>
     </template>
-  </USlideover>
+  </UModal>
 </template>

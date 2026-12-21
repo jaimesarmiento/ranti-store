@@ -74,6 +74,15 @@
   top: 1rem;
 }
 
+/* The assistant window grows out of its floating button */
+@keyframes chat-in {
+  from { opacity: 0; transform: translateY(1.5rem) scale(0.85); }
+}
+
+@keyframes chat-out {
+  to { opacity: 0; transform: translateY(1.5rem) scale(0.85); }
+}
+
 /* Standard section container */
 .container-ranti {
   margin-inline: auto;
