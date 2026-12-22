@@ -67,7 +67,16 @@ export interface AssistantCatalogItem extends AssistantProduct {
 // Words that say nothing about what the visitor wants
 const STOP_WORDS = new Set(('a al algo algun alguna alguno cual cuales cuando cuanto como con de del donde el en es esta este hay '
   + 'la las lo los me mi mas para pero por puedo que se si sin son su sus tiene tienen tu un una uno y yo quiero busco necesito '
-  + 'hola gracias favor ustedes ranti tienda').split(' '))
+  + 'hago hacer hacen hola gracias favor ustedes ranti tienda').split(' '))
+
+// Everyday words mapped to the ones the FAQs use
+const SYNONYMS: Record<string, string> = {
+  cuesta: 'costo', cuestan: 'costo', cobran: 'costo',
+  envian: 'envio', enviar: 'envio', enviamo: 'envio', mandan: 'envio', delivery: 'envio', despacho: 'envio',
+  demora: 'plazo', demoran: 'plazo', tarda: 'plazo', tardan: 'plazo', llega: 'plazo', llegan: 'plazo', llegar: 'plazo',
+  devolucion: 'devolver', devuelven: 'devolver', cambio: 'cambiar', cambian: 'cambiar',
+  rastrear: 'seguimiento', rastreo: 'seguimiento',
+}
 
 export function searchWords(text: string): string[] {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -75,6 +84,7 @@ export function searchWords(text: string): string[] {
     // Plural "audifonos" also finds "audifono"
     .map(word => word.length > 4 && word.endsWith('s') ? word.slice(0, -1) : word)
     .filter(word => word.length > 2 && !STOP_WORDS.has(word))
+    .map(word => SYNONYMS[word] ?? word)
 }
 
 function score(query: string[], text: string): number {
@@ -82,14 +92,38 @@ function score(query: string[], text: string): number {
   return query.filter(word => words.has(word)).length
 }
 
+/**
+ * FAQ that best answers the question. Words found in few FAQs weigh more:
+ * in "¿Puedo pagar con Yape?", "Yape" decides and "pagar" barely counts.
+ */
+function bestFaq(query: string[], faqs: AssistantFaq[]): AssistantFaq | undefined {
+  const words = [...new Set(query)]
+  const docs = faqs.map(faq => ({ faq, question: new Set(searchWords(faq.question)), answer: new Set(searchWords(faq.answer)) }))
+  const weight = new Map(words.map((word) => {
+    const found = docs.filter(d => d.question.has(word) || d.answer.has(word)).length
+    return [word, Math.log(1 + docs.length / Math.max(found, 1))]
+  }))
+
+  return docs
+    .map(({ faq, question, answer }) => {
+      const matched = words.filter(word => question.has(word) || answer.has(word))
+      const points = (word: string) => (question.has(word) ? 2 : 0) + (answer.has(word) ? 1 : 0)
+      return {
+        faq,
+        // One word in the answer is not enough, unless it is most of the question
+        relevant: matched.reduce((sum, word) => sum + points(word), 0) >= 2 || matched.length > words.length / 2,
+        rank: matched.reduce((sum, word) => sum + (question.has(word) ? 1.5 : 1) * weight.get(word)!, 0),
+      }
+    })
+    .filter(x => x.relevant)
+    .sort((a, b) => b.rank - a.rank)[0]?.faq
+}
+
 /** Best FAQ answer and up to three products for a question, without AI. */
 export function searchAnswer(question: string, faqs: AssistantFaq[], catalog: AssistantCatalogItem[]): Pick<AssistantReply, 'answer' | 'products'> {
   const query = searchWords(question)
 
-  const faq = faqs
-    .map(f => ({ f, points: score(query, f.question) * 2 + score(query, f.answer) }))
-    .filter(x => x.points >= 2)
-    .sort((a, b) => b.points - a.points)[0]?.f
+  const faq = bestFaq(query, faqs)
 
   const products = catalog
     .map(p => ({ p, points: score(query, `${p.name} ${p.brand ?? ''} ${p.category ?? ''}`) }))
