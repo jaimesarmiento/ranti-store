@@ -6,7 +6,7 @@ Tienda virtual de tecnología para Perú y Latinoamérica, hecha con **Nuxt 4 + 
 
 > **Panel de administración:** entra a [/login](https://ranti.jaimesarmiento.dev/login) y usa el botón **"Usar cuenta demo"**. La cuenta demo ve todo el panel en modo solo lectura.
 >
-> Los productos, marcas y datos de empresa son ficticios. Los pagos todavía no están integrados: los pedidos quedan registrados como pendientes.
+> Los productos, marcas y datos de empresa son ficticios. Los pagos con tarjeta y Yape funcionan en modo de prueba con Mercado Pago: no se cobra dinero real.
 
 ## Funcionalidades
 

@@ -39,7 +39,7 @@ const next = () => carousel.value?.emblaApi?.scrollNext()
 <template>
   <div>
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex flex-wrap items-center gap-3">
+      <div class="flex min-w-0 max-w-full flex-wrap items-center gap-3">
         <template v-if="title">
           <UIcon
             v-if="icon"

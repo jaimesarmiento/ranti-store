@@ -153,7 +153,8 @@ useSchemaOrg([defineWebSite({ name: 'Ranti Store' }), defineWebPage()])
             :content="false"
             color="primary"
             variant="pill"
-            :ui="{ list: 'bg-surface', trigger: 'px-4' }"
+            class="max-w-full"
+            :ui="{ list: 'bg-surface max-sm:overflow-x-auto max-sm:[scrollbar-width:none]', trigger: 'shrink-0 px-2 sm:px-4' }"
           />
         </template>
       </HomeProductRail>
